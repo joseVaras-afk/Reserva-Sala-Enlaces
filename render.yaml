@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: sala-computacion
+    runtime: docker
+    plan: free
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: ADMIN_USERNAME
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: APP_NOMBRE
+        value: Sala de Computacion
+      - key: APP_COLEGIO
+        value: Mi Colegio
+      - key: DATABASE_URL
+        fromDatabase:
+          name: sala-db
+          property: connectionString
+      - key: DATABASE_USERNAME
+        fromDatabase:
+          name: sala-db
+          property: user
+      - key: DATABASE_PASSWORD
+        fromDatabase:
+          name: sala-db
+          property: password
+
+databases:
+  - name: sala-db
+    plan: free
