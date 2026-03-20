@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${appNombre} + ' - Días Especiales'">Días Especiales</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="nav-brand">
+        <div class="nav-icon">💻</div>
+        <div>
+            <span class="nav-title" th:text="${appNombre}">Sala</span>
+            <span class="nav-subtitle">Panel Admin</span>
+        </div>
+    </div>
+    <div class="nav-actions">
+        <a th:href="@{/admin/dashboard}" class="btn btn-outline">← Dashboard</a>
+        <a th:href="@{/admin/logout}" class="btn btn-ghost">Cerrar sesión</a>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="page-title-row">
+        <h1>📅 Días Especiales</h1>
+        <p>Marque feriados y días no laborales. Los profesores no podrán reservar estos días.</p>
+    </div>
+
+    <div th:if="${exito}" class="alert alert-success" th:text="${exito}"></div>
+    <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+    <!-- Formulario agregar nuevo día -->
+    <div class="card">
+        <div class="card-header">
+            <h2>Marcar Nuevo Día Especial</h2>
+        </div>
+        <div class="card-body">
+            <form th:action="@{/admin/dias-especiales/guardar}" th:object="${nuevoDia}" method="post" class="inline-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="fecha">Fecha *</label>
+                        <input type="date" id="fecha" th:field="*{fecha}"
+                               class="form-control"
+                               th:min="${hoy}"
+                               required>
+                    </div>
+                    <div class="form-group">
+                        <label for="tipo">Tipo *</label>
+                        <select id="tipo" th:field="*{tipo}" class="form-control" required>
+                            <option value="">-- Seleccionar --</option>
+                            <option th:each="t : ${tiposDia}"
+                                    th:value="${t.name()}"
+                                    th:text="${t.descripcion}">Tipo</option>
+                        </select>
+                    </div>
+                    <div class="form-group flex-grow">
+                        <label for="motivo">Motivo (opcional)</label>
+                        <input type="text" id="motivo" th:field="*{motivo}"
+                               class="form-control" placeholder="Ej: Navidad, Día del Profesor..."
+                               maxlength="200">
+                    </div>
+                    <div class="form-group form-submit">
+                        <label>&nbsp;</label>
+                        <button type="submit" class="btn btn-primary">Agregar</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Lista de días especiales -->
+    <div class="card mt-4">
+        <div class="card-header">
+            <h2>Días Especiales Próximos</h2>
+        </div>
+        <div class="card-body">
+            <div th:if="${diasEspeciales.isEmpty()}" class="empty-state">
+                <span>📅</span>
+                <p>No hay días especiales marcados</p>
+            </div>
+
+            <table th:if="${!diasEspeciales.isEmpty()}" class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Día</th>
+                        <th>Tipo</th>
+                        <th>Motivo</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="dia : ${diasEspeciales}"
+                        th:classappend="${dia.fecha.equals(hoy)} ? 'row-today' : ''">
+                        <td>
+                            <span class="mono" th:text="${#temporals.format(dia.fecha, 'dd/MM/yyyy')}"></span>
+                        </td>
+                        <td th:text="${#temporals.format(dia.fecha, 'EEEE')}"></td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${dia.tipo.name() == 'FERIADO'} ? ' badge-danger' : ' badge-warning'"
+                                  th:text="${dia.tipo.descripcion}"></span>
+                        </td>
+                        <td th:text="${dia.motivo ?: '—'}"></td>
+                        <td>
+                            <form th:action="@{/admin/dias-especiales/eliminar/{id}(id=${dia.id})}"
+                                  method="post" style="display:inline"
+                                  onsubmit="return confirm('¿Eliminar este día especial?')">
+                                <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<footer class="footer">
+    <span th:text="${appNombre}">Sistema de Reservas</span> — Panel de Administración
+</footer>
+</body>
+</html>

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${appNombre} + ' - Nueva Reserva'">Nueva Reserva</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="nav-brand">
+        <div class="nav-icon">💻</div>
+        <div>
+            <span class="nav-title" th:text="${appNombre}">Sala</span>
+        </div>
+    </div>
+    <div class="nav-actions">
+        <a th:href="@{/calendario}" class="btn btn-outline">← Volver al Calendario</a>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="form-container">
+        <div class="form-header">
+            <h1>Nueva Reserva</h1>
+            <p>Complete los datos para confirmar su reserva</p>
+        </div>
+
+        <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+        <!-- Resumen del bloque seleccionado -->
+        <div class="reserva-resumen">
+            <div class="resumen-icon">📅</div>
+            <div class="resumen-info">
+                <div class="resumen-fecha" th:text="${fechaFormateada}">Fecha</div>
+                <div class="resumen-bloque" th:text="${reserva.bloque != null ? reserva.bloque.descripcion : ''}">Bloque</div>
+            </div>
+        </div>
+
+        <form th:action="@{/reservas/guardar}" th:object="${reserva}" method="post" class="reserva-form">
+
+            <!-- Campos ocultos -->
+            <input type="hidden" th:field="*{fecha}">
+            <input type="hidden" th:field="*{bloque}">
+
+            <div class="form-group">
+                <label for="nombreProfesor">Nombre del Profesor *</label>
+                <input type="text" id="nombreProfesor" th:field="*{nombreProfesor}"
+                       class="form-control" placeholder="Ej: Maria Gonzalez"
+                       th:classappend="${#fields.hasErrors('nombreProfesor')} ? ' error' : ''"
+                       required maxlength="100" autofocus>
+                <span class="field-error" th:if="${#fields.hasErrors('nombreProfesor')}"
+                      th:errors="*{nombreProfesor}"></span>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="curso">Curso *</label>
+                    <select id="curso" th:field="*{curso}" class="form-control"
+                            th:classappend="${#fields.hasErrors('curso')} ? ' error' : ''"
+                            required>
+                        <option value="">-- Seleccionar curso --</option>
+                        <optgroup label="Pre-Básica">
+                            <option value="PRE-KINDER A">PRE-KINDER A</option>
+                            <option value="PRE-KINDER B">PRE-KINDER B</option>
+                            <option value="PRE-KINDER C">PRE-KINDER C</option>
+                            <option value="KINDER A">KINDER A</option>
+                            <option value="KINDER B">KINDER B</option>
+                            <option value="KINDER C">KINDER C</option>
+                        </optgroup>
+                        <optgroup label="1° Básico">
+                            <option value="1°A">1°A</option>
+                            <option value="1°B">1°B</option>
+                            <option value="1°C">1°C</option>
+                        </optgroup>
+                        <optgroup label="2° Básico">
+                            <option value="2°A">2°A</option>
+                            <option value="2°B">2°B</option>
+                            <option value="2°C">2°C</option>
+                        </optgroup>
+                        <optgroup label="3° Básico">
+                            <option value="3°A">3°A</option>
+                            <option value="3°B">3°B</option>
+                            <option value="3°C">3°C</option>
+                        </optgroup>
+                        <optgroup label="4° Básico">
+                            <option value="4°A">4°A</option>
+                            <option value="4°B">4°B</option>
+                            <option value="4°C">4°C</option>
+                        </optgroup>
+                        <optgroup label="5° Básico">
+                            <option value="5°A">5°A</option>
+                            <option value="5°B">5°B</option>
+                            <option value="5°C">5°C</option>
+                        </optgroup>
+                        <optgroup label="6° Básico">
+                            <option value="6°A">6°A</option>
+                            <option value="6°B">6°B</option>
+                            <option value="6°C">6°C</option>
+                        </optgroup>
+                        <optgroup label="7° Básico">
+                            <option value="7°A">7°A</option>
+                            <option value="7°B">7°B</option>
+                            <option value="7°C">7°C</option>
+                        </optgroup>
+                        <optgroup label="8° Básico">
+                            <option value="8°A">8°A</option>
+                            <option value="8°B">8°B</option>
+                            <option value="8°C">8°C</option>
+                        </optgroup>
+                    </select>
+                    <span class="field-error" th:if="${#fields.hasErrors('curso')}"
+                          th:errors="*{curso}"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="asignatura">Asignatura *</label>
+                    <select id="asignatura" th:field="*{asignatura}" class="form-control"
+                            th:classappend="${#fields.hasErrors('asignatura')} ? ' error' : ''"
+                            required>
+                        <option value="">-- Seleccionar asignatura --</option>
+                        <option value="Lenguaje y Comunicacion">Lenguaje y Comunicación</option>
+                        <option value="Matematicas">Matemáticas</option>
+                        <option value="Ciencias">Ciencias</option>
+                        <option value="Historia">Historia</option>
+                        <option value="Musica">Música</option>
+                        <option value="Artes">Artes</option>
+                        <option value="Religion">Religión</option>
+                        <option value="Ed Fisica">Ed. Física</option>
+                        <option value="Orientacion">Orientación</option>
+                        <option value="Tecnologia">Tecnología</option>
+                        <option value="Ingles">Inglés</option>
+                    </select>
+                    <span class="field-error" th:if="${#fields.hasErrors('asignatura')}"
+                          th:errors="*{asignatura}"></span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="programasInsumos">Programas / Insumos requeridos</label>
+                <textarea id="programasInsumos" th:field="*{programasInsumos}"
+                          class="form-control"
+                          placeholder="Indique si necesita algun software especifico (Word, Excel, Scratch, etc.) o insumos materiales para la clase..."
+                          rows="4" maxlength="500"></textarea>
+                <span class="field-help">Opcional. Maximo 500 caracteres.</span>
+            </div>
+
+            <div class="form-actions">
+                <a th:href="@{/calendario}" class="btn btn-outline">Cancelar</a>
+                <button type="submit" class="btn btn-primary">Confirmar Reserva</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<footer class="footer">
+    <span th:text="${appNombre}">Sistema de Reservas</span>
+</footer>
+
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

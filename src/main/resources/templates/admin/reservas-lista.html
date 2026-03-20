@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${appNombre} + ' - Gestionar Reservas'">Reservas</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="nav-brand">
+        <div class="nav-icon">💻</div>
+        <div>
+            <span class="nav-title" th:text="${appNombre}">Sala</span>
+            <span class="nav-subtitle">Gestión de Reservas</span>
+        </div>
+    </div>
+    <div class="nav-actions">
+        <a th:href="@{/admin/dashboard}" class="btn btn-outline">← Dashboard</a>
+        <a th:href="@{/reservas/nueva}" class="btn btn-primary">+ Nueva</a>
+    </div>
+</nav>
+
+<div class="container">
+
+    <div th:if="${exito}" class="alert alert-success" th:text="${exito}"></div>
+    <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+    <div class="section-header">
+        <h1>Reservas Próximas</h1>
+        <span class="count-badge" th:text="${reservas.size()} + ' reservas'"></span>
+    </div>
+
+    <div th:if="${reservas.isEmpty()}" class="empty-state">
+        <div class="empty-icon">📭</div>
+        No hay reservas próximas.
+    </div>
+
+    <div th:if="${!reservas.isEmpty()}" class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Bloque</th>
+                    <th>Profesor</th>
+                    <th>Curso</th>
+                    <th>Asignatura</th>
+                    <th>Programas/Insumos</th>
+                    <th>Registrado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="r : ${reservas}"
+                    th:classappend="${r.fecha.equals(hoy) ? 'row-today' : ''}">
+                    <td>
+                        <span th:text="${#temporals.format(r.fecha, 'EEE dd/MM/yyyy')}"></span>
+                        <span th:if="${r.fecha.equals(hoy)}" class="badge-hoy-sm">Hoy</span>
+                    </td>
+                    <td>
+                        <span class="bloque-badge" th:text="${r.bloque.nombre}"></span>
+                        <span class="bloque-time-sm" th:text="${r.bloque.horaInicio + '-' + r.bloque.horaFin}"></span>
+                    </td>
+                    <td th:text="${r.nombreProfesor}"></td>
+                    <td th:text="${r.curso}"></td>
+                    <td th:text="${r.asignatura}"></td>
+                    <td>
+                        <span th:if="${r.programasInsumos != null and !r.programasInsumos.isEmpty()}"
+                              th:text="${r.programasInsumos}" class="text-sm"></span>
+                        <span th:if="${r.programasInsumos == null or r.programasInsumos.isEmpty()}"
+                              class="text-muted">—</span>
+                    </td>
+                    <td class="text-sm text-muted"
+                        th:text="${#temporals.format(r.creadoEn, 'dd/MM/yyyy HH:mm')}"></td>
+                    <td class="actions-cell">
+                        <a th:href="@{/admin/reservas/editar/{id}(id=${r.id})}"
+                           class="btn btn-sm btn-outline">Editar</a>
+                        <form th:action="@{/admin/reservas/eliminar/{id}(id=${r.id})}" method="post"
+                              style="display:inline"
+                              th:data-nombre="${r.nombreProfesor}"
+                              onsubmit="return confirm('¿Eliminar reserva de ' + this.dataset.nombre + '?')">
+                            <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
+                        </form>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<footer class="footer">
+    <span th:text="${appNombre}">Sistema de Reservas</span> — Panel Administrador
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${appNombre} + ' - Editar Reserva'">Editar Reserva</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="nav-brand">
+        <div class="nav-icon">💻</div>
+        <div>
+            <span class="nav-title" th:text="${appNombre}">Sala</span>
+            <span class="nav-subtitle">Panel Admin</span>
+        </div>
+    </div>
+    <div class="nav-actions">
+        <a th:href="@{/admin/reservas}" class="btn btn-outline">← Volver</a>
+        <a th:href="@{/admin/logout}" class="btn btn-ghost">Cerrar sesion</a>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="form-container">
+        <div class="form-header">
+            <h1>Editar Reserva</h1>
+            <p>Modifique los datos de la reserva</p>
+        </div>
+
+        <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+        <form th:action="@{/admin/reservas/editar/{id}(id=${reserva.id})}"
+              th:object="${reserva}" method="post" class="reserva-form">
+
+            <div class="form-group">
+                <label for="nombreProfesor">Nombre del Profesor *</label>
+                <input type="text" id="nombreProfesor" th:field="*{nombreProfesor}"
+                       class="form-control"
+                       th:classappend="${#fields.hasErrors('nombreProfesor')} ? ' error' : ''"
+                       required maxlength="100">
+                <span class="field-error" th:if="${#fields.hasErrors('nombreProfesor')}"
+                      th:errors="*{nombreProfesor}"></span>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="curso">Curso *</label>
+                    <select id="curso" th:field="*{curso}" class="form-control"
+                            th:classappend="${#fields.hasErrors('curso')} ? ' error' : ''"
+                            required>
+                        <option value="">-- Seleccionar curso --</option>
+                        <optgroup label="Pre-Basica">
+                            <option value="PRE-KINDER A">PRE-KINDER A</option>
+                            <option value="PRE-KINDER B">PRE-KINDER B</option>
+                            <option value="PRE-KINDER C">PRE-KINDER C</option>
+                            <option value="KINDER A">KINDER A</option>
+                            <option value="KINDER B">KINDER B</option>
+                            <option value="KINDER C">KINDER C</option>
+                        </optgroup>
+                        <optgroup label="1 Basico">
+                            <option value="1°A">1°A</option>
+                            <option value="1°B">1°B</option>
+                            <option value="1°C">1°C</option>
+                        </optgroup>
+                        <optgroup label="2 Basico">
+                            <option value="2°A">2°A</option>
+                            <option value="2°B">2°B</option>
+                            <option value="2°C">2°C</option>
+                        </optgroup>
+                        <optgroup label="3 Basico">
+                            <option value="3°A">3°A</option>
+                            <option value="3°B">3°B</option>
+                            <option value="3°C">3°C</option>
+                        </optgroup>
+                        <optgroup label="4 Basico">
+                            <option value="4°A">4°A</option>
+                            <option value="4°B">4°B</option>
+                            <option value="4°C">4°C</option>
+                        </optgroup>
+                        <optgroup label="5 Basico">
+                            <option value="5°A">5°A</option>
+                            <option value="5°B">5°B</option>
+                            <option value="5°C">5°C</option>
+                        </optgroup>
+                        <optgroup label="6 Basico">
+                            <option value="6°A">6°A</option>
+                            <option value="6°B">6°B</option>
+                            <option value="6°C">6°C</option>
+                        </optgroup>
+                        <optgroup label="7 Basico">
+                            <option value="7°A">7°A</option>
+                            <option value="7°B">7°B</option>
+                            <option value="7°C">7°C</option>
+                        </optgroup>
+                        <optgroup label="8 Basico">
+                            <option value="8°A">8°A</option>
+                            <option value="8°B">8°B</option>
+                            <option value="8°C">8°C</option>
+                        </optgroup>
+                    </select>
+                    <span class="field-error" th:if="${#fields.hasErrors('curso')}"
+                          th:errors="*{curso}"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="asignatura">Asignatura *</label>
+                    <select id="asignatura" th:field="*{asignatura}" class="form-control"
+                            th:classappend="${#fields.hasErrors('asignatura')} ? ' error' : ''"
+                            required>
+                        <option value="">-- Seleccionar asignatura --</option>
+                        <option value="Lenguaje y Comunicacion">Lenguaje y Comunicacion</option>
+                        <option value="Matematicas">Matematicas</option>
+                        <option value="Ciencias">Ciencias</option>
+                        <option value="Historia">Historia</option>
+                        <option value="Musica">Musica</option>
+                        <option value="Artes">Artes</option>
+                        <option value="Religion">Religion</option>
+                        <option value="Ed Fisica">Ed. Fisica</option>
+                        <option value="Orientacion">Orientacion</option>
+                        <option value="Tecnologia">Tecnologia</option>
+                        <option value="Ingles">Ingles</option>
+                    </select>
+                    <span class="field-error" th:if="${#fields.hasErrors('asignatura')}"
+                          th:errors="*{asignatura}"></span>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="fecha">Fecha *</label>
+                    <input type="date" id="fecha" th:field="*{fecha}"
+                           class="form-control"
+                           th:min="${fechaMinima}"
+                           required>
+                    <span class="field-help">Como admin puede editar fechas pasadas</span>
+                </div>
+
+                <div class="form-group">
+                    <label for="bloque">Bloque Horario *</label>
+                    <select id="bloque" th:field="*{bloque}" class="form-control" required>
+                        <option value="">-- Seleccionar bloque --</option>
+                        <option th:each="b : ${bloques}"
+                                th:value="${b.name()}"
+                                th:text="${b.descripcion}">Bloque</option>
+                    </select>
+                    <span class="field-info" id="bloque-info"></span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="programasInsumos">Programas / Insumos requeridos</label>
+                <textarea id="programasInsumos" th:field="*{programasInsumos}"
+                          class="form-control"
+                          placeholder="Programas o insumos necesarios..."
+                          rows="4" maxlength="500"></textarea>
+            </div>
+
+            <div class="form-actions">
+                <a th:href="@{/admin/reservas}" class="btn btn-outline">Cancelar</a>
+                <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<footer class="footer">
+    <span th:text="${appNombre}">Sistema de Reservas</span> — Panel de Administracion
+</footer>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const fechaInput = document.getElementById('fecha');
+    const bloqueSelect = document.getElementById('bloque');
+    const bloqueInfo = document.getElementById('bloque-info');
+    const reservaId = /*[[${reserva.id}]]*/ null;
+
+    function actualizarBloques() {
+        const fecha = fechaInput.value;
+        if (!fecha) return;
+        fetch('/reservas/api/bloques-disponibles?fecha=' + fecha + (reservaId ? '&excluirId=' + reservaId : ''))
+            .then(r => r.json())
+            .then(disponibles => {
+                const nombres = disponibles.map(b => b.nombre);
+                const opciones = bloqueSelect.querySelectorAll('option[value!=""]');
+                let libres = 0;
+                opciones.forEach(opt => {
+                    const bloqueNombre = opt.textContent.split(' (')[0];
+                    const isDisponible = nombres.includes(bloqueNombre);
+                    opt.disabled = !isDisponible;
+                    if (isDisponible) libres++;
+                });
+                if (bloqueInfo) bloqueInfo.textContent = libres + ' bloque(s) disponible(s)';
+            });
+    }
+    fechaInput.addEventListener('change', actualizarBloques);
+    if (fechaInput.value) actualizarBloques();
+});
+</script>
+</body>
+</html>

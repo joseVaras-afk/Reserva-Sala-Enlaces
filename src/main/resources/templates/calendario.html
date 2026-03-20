@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${appNombre} + ' - Calendario'">Sala de Computación</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="nav-brand">
+        <div class="nav-icon">💻</div>
+        <div>
+            <span class="nav-title" th:text="${appNombre}">Sala de Computación</span>
+            <span class="nav-subtitle" th:text="${appColegio}">Colegio</span>
+        </div>
+    </div>
+    <div class="nav-actions">
+        <a th:href="@{/reservas/nueva}" class="btn btn-primary">
+            <span>+</span> Nueva Reserva
+        </a>
+        <a sec:authorize="isAuthenticated()" th:href="@{/admin/dashboard}" class="btn btn-outline">Panel Admin</a>
+        <a sec:authorize="!isAuthenticated()" th:href="@{/admin/login}" class="btn btn-outline">Admin</a>
+    </div>
+</nav>
+
+<div class="container">
+
+    <!-- Flash messages -->
+    <div th:if="${exito}" class="alert alert-success" th:text="${exito}"></div>
+    <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+    <div class="calendar-header">
+        <a th:href="@{/calendario(anio=${mesAnterior.year}, mes=${mesAnterior.monthValue})}" class="nav-month">&larr;</a>
+        <div class="calendar-title">
+            <h1 th:text="${#temporals.format(yearMonth.atDay(1), 'MMMM yyyy')}">Mes Año</h1>
+            <p class="calendar-subtitle">Haz clic en un día para ver detalle o en un bloque disponible para reservar</p>
+        </div>
+        <a th:href="@{/calendario(anio=${mesSiguiente.year}, mes=${mesSiguiente.monthValue})}" class="nav-month">&rarr;</a>
+    </div>
+
+    <!-- Leyenda -->
+    <div class="legend">
+        <div class="legend-item"><span class="legend-dot dot-disponible"></span>Disponible</div>
+        <div class="legend-item"><span class="legend-dot dot-parcial"></span>Parcialmente ocupado</div>
+        <div class="legend-item"><span class="legend-dot dot-lleno"></span>Completo (4/4)</div>
+        <div class="legend-item"><span class="legend-dot dot-feriado"></span>Feriado/No laboral</div>
+    </div>
+
+    <!-- Calendario -->
+    <div class="calendar-grid">
+        <div class="day-header">Lun</div>
+        <div class="day-header">Mar</div>
+        <div class="day-header">Mié</div>
+        <div class="day-header">Jue</div>
+        <div class="day-header">Vie</div>
+        <div class="day-header weekend">Sáb</div>
+        <div class="day-header weekend">Dom</div>
+
+        <th:block th:each="semana : ${semanas}">
+            <th:block th:each="dia : ${semana}">
+                <div th:classappend="
+                        ${dia.monthValue != mesActual ? 'day-cell other-month' :
+                        fechasEspeciales.contains(dia) ? 'day-cell feriado' :
+                        dia.dayOfWeek.value == 6 or dia.dayOfWeek.value == 7 ? 'day-cell weekend' :
+                        dia.equals(hoy) ? 'day-cell today' :
+                        dia.isBefore(hoy) ? 'day-cell past' : 'day-cell'}">
+
+                    <div class="day-number">
+                        <span th:text="${dia.dayOfMonth}">1</span>
+                        <span th:if="${dia.equals(hoy)}" class="today-badge">Hoy</span>
+                    </div>
+
+                    <!-- Día feriado -->
+                    <th:block th:if="${fechasEspeciales.contains(dia) and dia.monthValue == mesActual}">
+                        <div class="feriado-label">
+                            <span th:text="${mapaDiasEspeciales.get(dia)?.tipo?.descripcion ?: 'No laboral'}"></span>
+                        </div>
+                        <div class="feriado-motivo" th:if="${mapaDiasEspeciales.get(dia)?.motivo != null}"
+                             th:text="${mapaDiasEspeciales.get(dia).motivo}"></div>
+                    </th:block>
+
+                    <!-- Bloques del día (solo días laborales del mes actual) -->
+                    <th:block th:if="${dia.monthValue == mesActual and !fechasEspeciales.contains(dia) and dia.dayOfWeek.value != 6 and dia.dayOfWeek.value != 7}">
+                        <div class="day-blocks">
+                            <th:block th:each="bloque : ${bloques}">
+                                <th:block th:with="reserva=${reservasPorDia.get(dia) != null ? reservasPorDia.get(dia).get(bloque) : null}">
+                                    <div th:if="${reserva != null}"
+                                         class="bloque-mini ocupado"
+                                         th:title="${bloque.descripcion + ': ' + reserva.nombreProfesor + ' - ' + reserva.curso}">
+                                        <span class="bloque-num" th:text="${bloque.numero}">1</span>
+                                    </div>
+                                    <a th:if="${reserva == null and !dia.isBefore(hoy.plusDays(1))}"
+                                       th:href="@{/reservas/nueva(fecha=${dia}, bloque=${bloque.name()})}"
+                                       class="bloque-mini disponible"
+                                       th:title="${'Reservar ' + bloque.descripcion}">
+                                        <span class="bloque-num" th:text="${bloque.numero}">1</span>
+                                    </a>
+                                    <div th:if="${reserva == null and dia.isBefore(hoy.plusDays(1))}"
+                                         class="bloque-mini pasado"
+                                         th:title="${bloque.descripcion}">
+                                        <span class="bloque-num" th:text="${bloque.numero}">1</span>
+                                    </div>
+                                </th:block>
+                            </th:block>
+                        </div>
+                        <a th:href="@{/calendario/dia/{f}(f=${dia})}" class="ver-dia-link">Ver día →</a>
+                    </th:block>
+                </div>
+            </th:block>
+        </th:block>
+    </div>
+
+    <!-- Horario de referencia -->
+    <div class="schedule-ref">
+        <h3>Horario de Bloques</h3>
+        <div class="schedule-grid">
+            <div th:each="bloque : ${bloques}" class="schedule-item">
+                <span class="schedule-num" th:text="'B' + ${bloque.numero}">B1</span>
+                <span class="schedule-time" th:text="${bloque.horaInicio + ' - ' + bloque.horaFin}">08:05 - 08:50</span>
+            </div>
+            <div class="schedule-item recreo">
+                <span class="schedule-num">R1</span>
+                <span class="schedule-time">09:35 - 09:55</span>
+            </div>
+            <div class="schedule-item recreo">
+                <span class="schedule-num">R2</span>
+                <span class="schedule-time">11:25 - 11:40</span>
+            </div>
+            <div class="schedule-item recreo">
+                <span class="schedule-num">🍽</span>
+                <span class="schedule-time">13:10 - 14:10</span>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<footer class="footer">
+    <span th:text="${appNombre + ' — ' + appColegio}">Sistema de Reservas</span>
+</footer>
+
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>
