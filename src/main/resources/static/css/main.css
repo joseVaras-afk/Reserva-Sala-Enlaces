@@ -571,3 +571,11 @@ select.form-control { cursor: pointer; }
 @media (max-width: 768px) {
   .reserva-resumen { margin: 0 1rem 1.25rem; }
 }
+
+/* ========== LOGO ESCUELA ========== */
+.nav-logo {
+  height: 80px;
+  width: auto;
+  object-fit: contain;
+  border-radius: 4px;
+}
